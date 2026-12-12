@@ -2,7 +2,7 @@ import os, time, secrets, logging, re, hmac, hashlib
 from flask import Flask, request, abort
 import requests
 app = Flask(__name__)
-TOKEN=os.environ['BOT_TOKEN']; SECRET=os.environ['WEBHOOK_SECRET']; CHAT=int(os.environ['CHAT_ID'])
+TOKEN=os.environ['BOT_TOKEN']; SECRET=os.environ['WEBHOOK_SECRET']; CHAT_REF=os.environ['CHAT_ID']; CHAT=None
 BASE='https://api.telegram.org/bot'+TOKEN+'/'
 logging.basicConfig(level=logging.INFO)
 PERMS=['can_send_messages','can_send_audios','can_send_documents','can_send_photos','can_send_videos','can_send_video_notes','can_send_voice_notes','can_send_polls','can_send_other_messages','can_add_web_page_previews']
@@ -13,6 +13,7 @@ def api(method, **kw):
         raise RuntimeError('Telegram request failed') from None
     if not r.get('ok'): raise RuntimeError(method+' failed: '+str(r.get('error_code')))
     return r['result']
+CHAT=api('getChat',chat_id=CHAT_REF)['id']
 def sign(s): return hmac.new(SECRET.encode(),s.encode(),hashlib.sha256).hexdigest()[:16]
 def challenge(uid):
     a,b=secrets.randbelow(15)+2,secrets.randbelow(15)+2
